@@ -1,0 +1,160 @@
+
+<div id="map" style="width:100%;height:750px;border-radius:var(--border-radius-lg);overflow:hidden;"></div>
+
+<div id="legend-btn" onclick="toggleLegend()" style="position:absolute;bottom:24px;right:12px;z-index:1000;background:#fff;border:0.5px solid #ccc;border-radius:8px;padding:9px 16px;font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;cursor:pointer;color:#222;">
+  Légende ▾
+</div>
+
+<div id="legend-panel" style="display:none;position:absolute;bottom:66px;right:12px;z-index:1000;background:#fff;border:0.5px solid #ddd;border-radius:10px;padding:16px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;color:#222;min-width:220px;max-height:70vh;overflow-y:auto;">
+  <div style="font-weight:700;font-size:13px;margin-bottom:12px;">Interventions par ville</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="width:14px;height:14px;border-radius:50%;background:#4CAF50;display:inline-block;"></span>1 – 30</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="width:14px;height:14px;border-radius:50%;background:#FFC107;display:inline-block;"></span>31 – 80</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="width:14px;height:14px;border-radius:50%;background:#FF7043;display:inline-block;"></span>81 – 150</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="width:14px;height:14px;border-radius:50%;background:#E53935;display:inline-block;"></span>151+</div>
+  <div style="border-top:0.5px solid #eee;padding-top:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+    <span style="width:16px;height:16px;display:inline-block;background:#1B5E20;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);"></span>
+    <b>Établissements conservés 2026-2027</b>
+  </div>
+  <div style="border-top:0.5px solid #eee;padding-top:12px;font-weight:700;margin-bottom:8px;">Paris — détail</div>
+  <div id="paris-detail" style="font-size:11px;color:#444;line-height:2;"></div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+function toggleLegend() {
+  const p = document.getElementById('legend-panel');
+  const b = document.getElementById('legend-btn');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  b.textContent = p.style.display === 'block' ? 'Légende ▴' : 'Légende ▾';
+}
+
+const map = L.map('map', { zoomControl: true, attributionControl: false }).setView([48.82, 2.33], 11);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18 }).addTo(map);
+
+const cities = [
+  { city: "Paris",                 lat: 48.8566, lng: 2.3522, total: 367, n: 10, lx:7,  ly:-18, people:[{n:"LOKONON Marleine",v:181},{n:"JOURDAN Frédéric",v:184},{n:"GILLARD Etienne",v:55},{n:"TOURE Fanta",v:40},{n:"DUBOIS Laure",v:33},{n:"SHAN SEI FAN Christelle",v:10},{n:"FAYET Sophie",v:9},{n:"VOLLMAR RIFFATERRE Serge",v:6},{n:"NDIAYE Safietou",v:6},{n:"BEZERRA CARDOSO Mauricio",v:4}] },
+  { city: "Bourg-la-Reine",        lat: 48.7796, lng: 2.3156, total: 311, n: 3,  lx:10, ly:5,   people:[{n:"JOURDAN Frédéric",v:184},{n:"BAKKOURY Abdallah",v:73},{n:"PAYS Marie-France",v:54}] },
+  { city: "Meudon",                lat: 48.8134, lng: 2.2350, total: 227, n: 2,  lx:-70,ly:5,   people:[{n:"RULLIER Pierre",v:183},{n:"THRIERR Olivier",v:44}] },
+  { city: "Noisy-le-Sec",          lat: 48.8942, lng: 2.4519, total: 212, n: 1,  lx:10, ly:5,   people:[{n:"COUDERT Guy",v:212}] },
+  { city: "Massy",                 lat: 48.7308, lng: 2.2717, total: 163, n: 1,  lx:10, ly:5,   people:[{n:"GANTSIE Antony",v:163}] },
+  { city: "Dammarie-les-Lys",      lat: 48.5100, lng: 2.6450, total: 153, n: 1,  lx:10, ly:5,   people:[{n:"JAAFRI Nima",v:153}] },
+  { city: "Persan",                lat: 49.0870, lng: 2.0730, total: 132, n: 1,  lx:10, ly:5,   people:[{n:"VINCENT Cyrille",v:132}] },
+  { city: "Clamart",               lat: 48.7997, lng: 2.2639, total: 126, n: 1,  lx:-58,ly:-18, people:[{n:"RUBIN Claire",v:126}] },
+  { city: "Orsay",                 lat: 48.6985, lng: 2.1900, total: 113, n: 1,  lx:10, ly:5,   people:[{n:"RODA Catherine",v:113}] },
+  { city: "Levallois",             lat: 48.8953, lng: 2.2876, total: 97,  n: 3,  lx:10, ly:-18, people:[{n:"KEISER Anne",v:74},{n:"GERARD Stéphanie",v:12},{n:"MALPHETTES Marie",v:11}] },
+  { city: "Antony",                lat: 48.7530, lng: 2.3006, total: 93,  n: 2,  lx:10, ly:5,   people:[{n:"VAN RENTERGHEM Carole",v:53},{n:"CESTRE Thierry",v:40}] },
+  { city: "Fontenay-aux-Roses",    lat: 48.7896, lng: 2.2886, total: 87,  n: 2,  lx:10, ly:18,  people:[{n:"MINACORI Patricia",v:52},{n:"VIBERT Jacques",v:35}] },
+  { city: "Chartrettes",           lat: 48.4500, lng: 2.7000, total: 59,  n: 1,  lx:10, ly:5,   people:[{n:"BARGEAULT Fabrice",v:59}] },
+  { city: "Marly-le-Roi",          lat: 48.8659, lng: 2.0869, total: 53,  n: 1,  lx:10, ly:5,   people:[{n:"BOUCHET Philippe",v:53}] },
+  { city: "Versailles",            lat: 48.8014, lng: 2.1301, total: 46,  n: 2,  lx:10, ly:5,   people:[{n:"DEBREUIL Laurence",v:24},{n:"COUILLET Patrice",v:22}] },
+  { city: "Saint-Cloud",           lat: 48.8446, lng: 2.2140, total: 45,  n: 1,  lx:-78,ly:-18, people:[{n:"MONTET Alain",v:45}] },
+  { city: "Vincennes",             lat: 48.8479, lng: 2.4390, total: 43,  n: 1,  lx:10, ly:-18, people:[{n:"MEURIC-METENIER Marie-Hélène",v:43}] },
+  { city: "Viroflay",              lat: 48.7988, lng: 2.1683, total: 41,  n: 1,  lx:-52,ly:18,  people:[{n:"ROSSI Jean-Pierre",v:41}] },
+  { city: "Orgeval",               lat: 48.9700, lng: 1.9800, total: 27,  n: 1,  lx:10, ly:5,   people:[{n:"BEAUFILS Christophe",v:27}] },
+  { city: "Maisons-Alfort",        lat: 48.8060, lng: 2.4290, total: 22,  n: 1,  lx:10, ly:18,  people:[{n:"TIREL Anny",v:22}] },
+  { city: "Cormeilles",            lat: 49.0380, lng: 2.1960, total: 19,  n: 1,  lx:10, ly:5,   people:[{n:"GUITTON François",v:19}] },
+  { city: "Châtillon",             lat: 48.8010, lng: 2.2860, total: 18,  n: 1,  lx:10, ly:18,  people:[{n:"MICHAUD Isabelle",v:18}] },
+  { city: "Goussainville",         lat: 49.0310, lng: 2.4670, total: 18,  n: 1,  lx:10, ly:5,   people:[{n:"COELHO DE CARVALHO Moniz Ann",v:18}] },
+  { city: "Maisons-Laffitte",      lat: 48.9494, lng: 2.1477, total: 16,  n: 1,  lx:10, ly:5,   people:[{n:"HAGARD Patrick",v:16}] },
+  { city: "Montrouge",             lat: 48.8175, lng: 2.3181, total: 15,  n: 1,  lx:-70,ly:18,  people:[{n:"PITRE Adélaïde",v:15}] },
+  { city: "Ville-d'Avray",         lat: 48.8239, lng: 2.1856, total: 12,  n: 1,  lx:-76,ly:5,   people:[{n:"CANS Denis",v:12}] },
+  { city: "Rueil-Malmaison",       lat: 48.8773, lng: 2.1888, total: 11,  n: 1,  lx:10, ly:-18, people:[{n:"DESCAT Catherine",v:11}] },
+  { city: "Livry-Gargan",          lat: 48.9193, lng: 2.5398, total: 11,  n: 1,  lx:10, ly:5,   people:[{n:"OURAOU Samir",v:11}] },
+  { city: "Saint-Maurice",         lat: 48.8116, lng: 2.4534, total: 11,  n: 1,  lx:10, ly:18,  people:[{n:"GLIKSON Armelle",v:11}] },
+  { city: "Chelles",               lat: 48.8815, lng: 2.5997, total: 10,  n: 1,  lx:10, ly:5,   people:[{n:"MENARD Marc",v:10}] },
+  { city: "Sèvres",                lat: 48.8209, lng: 2.2120, total: 10,  n: 1,  lx:-48,ly:18,  people:[{n:"LYON-CAEN Agnès",v:10}] },
+  { city: "Charenton",             lat: 48.8194, lng: 2.4146, total: 9,   n: 1,  lx:10, ly:-18, people:[{n:"LEVY-BRUHL Daniel",v:9}] },
+  { city: "Sannois",               lat: 48.9739, lng: 2.2539, total: 8,   n: 1,  lx:10, ly:5,   people:[{n:"PICHON Pierre-Louis",v:8}] },
+  { city: "Garches",               lat: 48.8413, lng: 2.1821, total: 8,   n: 1,  lx:-56,ly:5,   people:[{n:"MECHALI Viviane",v:8}] },
+  { city: "Conflans-Ste-Honorine", lat: 49.0006, lng: 2.0990, total: 8,   n: 1,  lx:10, ly:-18, people:[{n:"FOURNIER-LAURENT Monique",v:8}] },
+  { city: "Cergy",                 lat: 49.0360, lng: 2.0760, total: 7,   n: 1,  lx:10, ly:18,  people:[{n:"MARTIN Franck",v:7}] },
+  { city: "Vernouillet",           lat: 48.9723, lng: 1.9755, total: 5,   n: 1,  lx:10, ly:5,   people:[{n:"ITIER Sandrine",v:5}] },
+  { city: "Bois-Colombes",         lat: 48.9191, lng: 2.2704, total: 4,   n: 1,  lx:10, ly:-18, people:[{n:"BECKAERT Christine",v:4}] },
+  { city: "Noisy-le-Roi",          lat: 48.8418, lng: 2.0555, total: 4,   n: 1,  lx:10, ly:5,   people:[{n:"MALBRANCKE Thierry",v:4}] },
+];
+
+const departements = [
+  { dpt: 91, nom: "Essonne", lat: 48.5226, lng: 2.2434, count: 3, people:[{n:"Jean Mermoz",v:"Savigny/Orge"},{n:"Jean Moulin",v:"St Michel/Orge"},{n:"Boileau",v:"St Michel/Orge"}] },
+  { dpt: 94, nom: "Val-de-Marne", lat: 48.7774, lng: 2.4693, count: 34, people:[{n:"Simone de Beauvoir (non CE)",v:"Créteil"},{n:"Janusz Korczak",v:"Limeil-Brévannes"},{n:"Paul Eluard",v:"Bonneuil sur marne"},{n:"Du Fort",v:"Sucy en Brie"},{n:"Albert Cron",v:"Le Kremlin Bicêtre"},{n:"Plaisance (non CE)",v:"Créteil"},{n:"Albert Camus",v:"Thiais"},{n:"Francine Fromond",v:"Fresnes"},{n:"Jean Perrin",v:"Kremlin Bicêtre"},{n:"Jules Valles",v:"Choisy le Roi"},{n:"Emile Zola",v:"Choisy le Roi"},{n:"Paul Vaillant Couturier",v:"Champigny-sur-Marne"},{n:"Victor Hugo",v:"Cachan"},{n:"Nelson Mandella (non CE)",v:"Champigny sur Marne"},{n:"Lycée Poullard des Places",v:"Thiais"},{n:"Pierre et Marie Curie",v:"Villiers sur Marne"},{n:"Noblecourt",v:"Villeneuve Le Roi"},{n:"Marianne",v:"Villeneuve Le Roi"},{n:"Lycée Paul Bert",v:"Maisons Alfort"},{n:"Lycée Camille Claudel",v:"Vitry sur Seine"},{n:"Gabriel Péri",v:"Champigny-sur-Marne"},{n:"Maurice Rousseau A",v:"Chennevières-sur-Marne"},{n:"Maurice Rousseau B",v:"Chennevières-sur-Marne"},{n:"Maurice-Thorez A",v:"Champigny-sur-Marne"},{n:"Les Hauts de Chennevières",v:"Chennevières-sur-Marne"},{n:"Pablo Picasso",v:"Limeil-Brévannes"},{n:"Pasteur",v:"Limeil Brévannes"},{n:"Les Guibelets (non CE)",v:"Créteil"},{n:"Allezard (non CE)",v:"Créteil"},{n:"Théodore Monod - alimente Francine Fromont",v:"Frênes"},{n:"Robert Doisneau - alimente Francine Fromont",v:"Frênes"},{n:"Ecoles Brossolette alimente d'Albert Cron",v:"Le Kremlin Bicêtre"},{n:"Charles Peguy (alimente CRON et Jean-Perrin)",v:"Kremlin  Bicêtre"},{n:"Benoît Malon",v:"Kremlin Bicêtre"}] },
+  { dpt: 75, nom: "Paris", lat: 48.878, lng: 2.345, count: 10, people:[{n:"Guillaume Apollinaire",v:"Paris 15e"},{n:"Voltaire",v:"Paris 11e"},{n:"Camille Claudel (CE)",v:"Paris 13e"},{n:"Henri Matisse",v:"Paris 20e"},{n:"Lycée René Cassin",v:"Paris 16e"},{n:"Lycée Edmond Rostand",v:"Paris 18e"},{n:"Jean Lurçat",v:"Paris 13"},{n:"Providence B",v:"Paris 13e"},{n:"Vigée le Brun",v:"Paris 15e"},{n:"Berthier",v:"Paris 17e"}] },
+  { dpt: 77, nom: "Seine-et-Marne", lat: 48.6275, lng: 2.9341, count: 5, people:[{n:"Elsa-Triolet",v:"Le Mée sur Seine"},{n:"G",v:"Le Mée sur Seine"},{n:"Pierre Brossolette  (CE)",v:"Melun"},{n:"La Plaine des Glacis",v:"La Ferté /Jouarre"},{n:"Jeanne Bonnardel",v:"Moussy le Neuf"}] },
+  { dpt: 92, nom: "Hauts-de-Seine", lat: 48.875, lng: 2.243, count: 24, people:[{n:"Évariste Galois (CE)",v:"Nanterre"},{n:"Les champs Philippe",v:"La Garenne Colombes"},{n:"Louis Dardenne",v:"Vanves"},{n:"Jules Ferry A",v:"Nanterre"},{n:"Jacques Decour A (CE)",v:"Nanterre"},{n:"Jacques Decour B (CE)",v:"Nanterre"},{n:"Jules Ferry B",v:"Nanterre"},{n:"Wallon (CE)",v:"Nanterre"},{n:"Denis Diderot B (CE)",v:"Gennevilliers"},{n:"Jean Lurçat (CE)",v:"Gennevilliers"},{n:"Paul Langevin A (CE)",v:"Gennevilliers"},{n:"Paul Langevin B (CE)",v:"Gennevilliers"},{n:"Anatole France A (CE)",v:"Gennevilliers"},{n:"Lucie er Raymond Aubrac (CE)",v:"Gennevilliers"},{n:"Simone Veil (CE)",v:"Colombes"},{n:"Paul Bert",v:"Chaville"},{n:"Anatole France",v:"Chaville"},{n:"Ferninand Buisson",v:"Chaville"},{n:"Paul Vaillant couturier (CE)",v:"Bagneux"},{n:"Joliot Curie (CE)",v:"Bagneux"},{n:"Maurice Thorez (CE)",v:"Bagneux"},{n:"Henri Wallon A (CE)",v:"Bagneux"},{n:"Hanri Wallon B (CE)",v:"Bagneux"},{n:"Nickie de Saint Phalle (CE)",v:"Bagneux"}] },
+  { dpt: 93, nom: "Seine-Saint-Denis", lat: 48.9176, lng: 2.4784, count: 26, people:[{n:"Langevin Wallon",v:"Rosny sous Bois"},{n:"Georges Braque",v:"Neuilly sur Marne"},{n:"Descartes",v:"Le Blanc Mesnil"},{n:"Jean Moulin",v:"Montreuil"},{n:"Albert Camus",v:"Neuilly sur Marne"},{n:"François Miterrand",v:"Noisy le Grand"},{n:"Victor Hugo",v:"Noisy-le-Grand"},{n:"Edouard Heriot",v:"Livry Gargan"},{n:"Césaria Evora",v:"Montreuil"},{n:"Pablo Neruda",v:"Aulnay ss Bois"},{n:"LYCEE PROFESSIONNEL CONDORCET",v:"MONTREUIL"},{n:"LP Jean Baptiste Clément",v:"Gagny"},{n:"Lucie Aubrac",v:"Pantin"},{n:"Claude Rouget de Lisle",v:"Neuilly sur Marne"},{n:"Jean-Baptiste Du Hamel",v:"Neuilly sur Marne"},{n:"Louis Pasteur",v:"Neuilly sur Marne"},{n:"Paul Valéry",v:"Neuilly sur Marne"},{n:"André Chénier",v:"Neuilly sur Marne"},{n:"Henri Mondor 100P",v:"Rosny sous Bois"},{n:"Françoise Dolto 100P",v:"Rosny sous Bois"},{n:"Eugénie Cotton 100P",v:"Rosny sous Bois"},{n:"Jean Mermoz (Ecoles alimentent Langevin Voilon)",v:"Rosny sous bois"},{n:"Felix Eboué (Ecoles alimentent Langevin Voilon) 100P",v:"Rosny sous bois"},{n:"Diderot 1 - alimente Jean Moulin",v:"Montreuil"},{n:"Diderot 2 - Ecoles qui alimentent JeanMoulin",v:"Montreuil"},{n:"Angela Devis- Ecoles qui alimentent JeanMoulin",v:"Montreuil"}] },
+  { dpt: 95, nom: "Val-d'Oise", lat: 49.0827, lng: 2.131, count: 13, people:[{n:"Le Parc",v:"Saint Ouen l'Aumône"},{n:"Marcel Pagnol",v:"Saint Ouen l'Aumône"},{n:"Maximilien de Robespierre",v:"Goussainville (CE)"},{n:"Ariane (CE)",v:"Argenteuil (CE)"},{n:"Léonard de Vinci",v:"Bouffemont"},{n:"Simone Veil (CE-tête )",v:"Pontoise"},{n:"La Justice",v:"Cergy-Pontoise (CE)"},{n:"Collège de l'Ardillière de Nezant",v:"Saint Brice sous Forêt"},{n:"Jean Jaurès",v:"Persan"},{n:"Le stade",v:"Champagne/Oise"},{n:"Marcel Cachin",v:"Bezons"},{n:"Louis Pasteur",v:"Taverny"},{n:"Les Larris",v:"Cergy"}] }
+];
+
+function getColor(t) {
+  if (t >= 151) return "#E53935";
+  if (t >= 81)  return "#FF7043";
+  if (t >= 31)  return "#FFC107";
+  return "#4CAF50";
+}
+
+// Paris legend
+const pd = document.getElementById('paris-detail');
+cities.find(c=>c.city==="Paris").people.forEach(p => {
+  pd.innerHTML += `<div style="display:flex;justify-content:space-between;gap:20px;"><span>${p.n}</span><b>${p.v}</b></div>`;
+});
+
+cities.forEach(d => {
+  const color = getColor(d.total);
+  const label = d.n > 1 ? `${d.n}` : '';
+
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="
+        width:26px;height:26px;border-radius:50%;
+        background:${color};border:2.5px solid #fff;
+        box-shadow:0 1px 4px rgba(0,0,0,0.25);
+        display:flex;align-items:center;justify-content:center;
+        font-size:10px;font-weight:700;color:#fff;
+        font-family:'Helvetica Neue',Arial,sans-serif;
+        margin-left:-13px;margin-top:-13px;
+      ">${label}</div>`,
+    iconSize: [0,0], iconAnchor: [0,0]
+  });
+
+  const marker = L.marker([d.lat, d.lng], { icon }).addTo(map);
+  const rows = d.people.map(p=>`<div style="display:flex;justify-content:space-between;gap:20px;font-size:11px;padding:2px 0;"><span>${p.n}</span><b>${p.v}</b></div>`).join('');
+  marker.bindTooltip(`<div style="font-family:'Helvetica Neue',Arial,sans-serif;min-width:180px;"><div style="font-weight:700;font-size:12px;margin-bottom:6px;">${d.city} — ${d.total} int.</div>${rows}</div>`,
+    { direction:'top', offset:[0,-16], className:'tip-clean' });
+
+  L.marker([d.lat, d.lng], {
+    icon: L.divIcon({
+      className:'',
+      html:`<span style="position:absolute;left:${d.lx}px;top:${d.ly}px;font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;color:#111;text-shadow:1px 1px 2px #fff,-1px 1px 2px #fff,1px -1px 2px #fff,-1px -1px 2px #fff,0 0 5px #fff;white-space:nowrap;pointer-events:none;">${d.city}</span>`,
+      iconSize:[0,0], iconAnchor:[0,0]
+    }), interactive:false
+  }).addTo(map);
+});
+
+// Étoiles : établissements conservés 2026-2027, une étoile par département
+departements.forEach(d => {
+  const starIcon = L.divIcon({
+    className: '',
+    html: `<div style="
+        width:32px;height:32px;
+        background:#1B5E20;border:2.5px solid #fff;
+        box-shadow:0 1px 4px rgba(0,0,0,0.3);
+        clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+        display:flex;align-items:center;justify-content:center;
+        font-size:11px;font-weight:700;color:#fff;
+        font-family:'Helvetica Neue',Arial,sans-serif;
+        margin-left:-16px;margin-top:-16px;
+      "><span style="margin-top:-3px;">${d.count}</span></div>`,
+    iconSize: [0,0], iconAnchor: [0,0]
+  });
+
+  const marker = L.marker([d.lat, d.lng], { icon: starIcon, zIndexOffset: 1000 }).addTo(map);
+  const rows = d.people.map(p=>`<div style="display:flex;justify-content:space-between;gap:20px;font-size:11px;padding:2px 0;"><span>${p.n}</span><span style="color:#666;">${p.v}</span></div>`).join('');
+  marker.bindPopup(`<div style="font-family:'Helvetica Neue',Arial,sans-serif;min-width:220px;max-height:280px;overflow-y:auto;"><div style="font-weight:700;font-size:12px;margin-bottom:2px;">${d.nom} (${d.dpt})</div><div style="font-size:11px;color:#1B5E20;font-weight:700;margin-bottom:6px;">${d.count} établissements conservés 2026-2027</div>${rows}</div>`,
+    { className:'popup-clean', maxWidth:260 });
+});
+</script>
+<style>
+.tip-clean { background:#fff!important;border:0.5px solid #ddd!important;border-radius:8px!important;padding:8px 12px!important;box-shadow:0 2px 8px rgba(0,0,0,0.08)!important;color:#222!important; }
+.tip-clean::before { display:none; }
+.popup-clean .leaflet-popup-content-wrapper { border-radius:8px; border:0.5px solid #ddd; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.popup-clean .leaflet-popup-content { margin:10px 12px; }
+</style>
